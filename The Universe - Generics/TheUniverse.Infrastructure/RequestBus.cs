@@ -9,27 +9,32 @@ namespace RemoteLearning.TheUniverse.Infrastructure
 
         public void RegisterHandler(Type requestType, Type requestHandlerType)
         {
-            if (!requestHandlerType.ImplementsInterface(typeof(IRequestHandler)))
-                throw new ArgumentException("requestHandlerType must inherit RequestHandlerBase", nameof(requestHandlerType));
+            if (requestType == null)
+                throw new ArgumentNullException(nameof(requestType));
+
+            if (requestHandlerType == null)
+                throw new ArgumentNullException(nameof(requestHandlerType));
 
             if (handlers.ContainsKey(requestType))
-                throw new ArgumentException("requestType is already registered.", nameof(requestType));
+                throw new ArgumentException(
+                    "requestType is already registered.",
+                    nameof(requestType));
 
             handlers.Add(requestType, requestHandlerType);
         }
 
-        public object Send(object request)
+        public TResponse Send<TRequest, TResponse>(TRequest request)
         {
-            if (request == null) throw new ArgumentNullException(nameof(request));
+            if (request == null)
+                throw new ArgumentNullException(nameof(request));
 
-            Type requestType = request.GetType();
+            if (!handlers.TryGetValue(typeof(TRequest), out Type requestHandlerType))
+                throw new Exception(
+                    "Request handler not registered for the specified request.");
 
-            if (!handlers.ContainsKey(requestType))
-                throw new Exception("Request handler not registered for the specified request.");
-
-            Type requestHandlerType = handlers[requestType];
-
-            IRequestHandler requestHandler = (IRequestHandler)Activator.CreateInstance(requestHandlerType);
+            var requestHandler =
+                (IRequestHandler<TRequest, TResponse>)
+                Activator.CreateInstance(requestHandlerType);
 
             return requestHandler.Execute(request);
         }
