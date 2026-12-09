@@ -1,6 +1,7 @@
-﻿using System;
+﻿using RemoteLearning.TheUniverse.Application.AddGalaxy;
 using RemoteLearning.TheUniverse.Application.AddStar;
 using RemoteLearning.TheUniverse.Infrastructure;
+using System;
 
 namespace RemoteLearning.TheUniverse.Presentation.Commands
 {
@@ -19,7 +20,7 @@ namespace RemoteLearning.TheUniverse.Presentation.Commands
             {
                 StarDetailsProvider = new StarDetailsProvider()
             };
-            bool success = (bool)requestBus.Send(addStarRequest);
+            bool success = requestBus.Send<AddStarRequest, bool>(addStarRequest);
 
             if (success)
                 DisplaySuccessMessage();
